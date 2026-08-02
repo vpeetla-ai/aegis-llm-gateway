@@ -31,6 +31,7 @@
 | Budget breach (strict) | ✅ | HTTP **402** if already breached |
 | FinOps down (strict) | ✅ | HTTP **503** |
 | Demo fail-open toggle | ✅ | `CONTROL_PLANE_MODE=demo` — `/v1/posture` |
+| Observability status | ✅ | `GET /v1/observability/status` — stub/BYOK · FinOps · cache · routing planes |
 | BYOK live providers | ✅ | OpenAI / Anthropic / Groq / Cerebras / Gemini / Ollama / vLLM |
 | Quotas RPM/TPM | ⬜ | Later block |
 | Streaming | ⬜ | Rejected for now |

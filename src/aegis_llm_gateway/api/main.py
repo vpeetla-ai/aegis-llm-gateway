@@ -95,6 +95,49 @@ def posture() -> dict:
     }
 
 
+@app.get("/v1/observability/status")
+def observability_status() -> dict:
+    """Compose-plane honesty — stub/BYOK, FinOps, cache, routing (not Langfuse)."""
+    providers = configured_providers(settings)
+    return {
+        "source_of_truth": (
+            "In-process RoutingDecisionV2 records (/v1/ops/routing-decisions) "
+            "+ completion counters (/v1/ops/metrics)"
+        ),
+        "exporters": [
+            {
+                "name": "RoutingDecisionLog",
+                "state": "live",
+                "detail": "App-owned selection enforced+recorded here (ADR-029)",
+            },
+            {
+                "name": "OpsMetrics",
+                "state": "live",
+                "detail": "Cache/FinOps/stub/BYOK counters — process-local, not durable warehouse",
+            },
+        ],
+        "planes": {
+            "gateway_mode": settings.gateway_mode,
+            "control_plane_mode": settings.control_plane_mode,
+            "posture": (
+                "fail-closed"
+                if settings.control_plane_mode == "strict"
+                else "fail-open"
+            ),
+            "semantic_cache_configured": bool(settings.semantic_cache_url),
+            "finops_configured": bool(settings.agentfinops_url),
+            "byok_providers_configured": sorted(providers),
+            "selection_sor": "app",
+            "plane_role": "enforce_and_record",
+            "langfuse": False,
+        },
+        "recommendation": (
+            "Treat stub+demo as portfolio default. Promote CONTROL_PLANE_MODE=strict "
+            "and GATEWAY_MODE=byok only with real keys; apps still own model selection."
+        ),
+    }
+
+
 @app.get("/v1/ops/metrics")
 def metrics() -> dict:
     return {

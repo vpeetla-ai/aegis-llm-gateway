@@ -38,6 +38,23 @@ def test_posture_documents_demo_fail_open() -> None:
     assert "continue" in body["behavior"]["finops_unavailable"]
 
 
+def test_observability_status_planes() -> None:
+    settings.gateway_mode = "stub"
+    settings.control_plane_mode = "demo"
+    settings.semantic_cache_url = None
+    settings.agentfinops_url = None
+    r = client.get("/v1/observability/status")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["planes"]["gateway_mode"] == "stub"
+    assert body["planes"]["posture"] == "fail-open"
+    assert body["planes"]["langfuse"] is False
+    assert body["planes"]["selection_sor"] == "app"
+    names = {e["name"] for e in body["exporters"]}
+    assert "RoutingDecisionLog" in names
+    assert "OpsMetrics" in names
+
+
 def test_stub_completion() -> None:
     r = client.post(
         "/v1/chat/completions",
