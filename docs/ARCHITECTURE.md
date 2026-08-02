@@ -45,6 +45,8 @@ flowchart LR
 
 See `GET /v1/posture` for machine-readable honesty and [DEPLOY_WIRING.md](DEPLOY_WIRING.md) for live URLs.
 
+`GET /v1/observability/status` is the compose-plane sibling: stub vs BYOK, FinOps plane, cache plane — without pretending the live default is production.
+
 ## Non-goals
 
 - Model **selection** system of record (apps / Multi-LLM brains)
