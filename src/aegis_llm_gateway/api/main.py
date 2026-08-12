@@ -206,6 +206,9 @@ async def chat_completions(
     x_model_tier: str | None = Header(default=None),
     x_cache_bypass: str | None = Header(default=None),
     x_principal_id: str | None = Header(default=None),
+    x_jurisdiction: str | None = Header(default=None),
+    x_allowed_regions: str | None = Header(default=None),
+    x_inference_geo: str | None = Header(default=None),
 ) -> ChatCompletionResponse:
     _check_key(x_api_key)
     if body.stream:
@@ -223,6 +226,9 @@ async def chat_completions(
             x_routing_decision=x_routing_decision,
             x_identity_principal=x_identity_principal,
             x_principal_id=x_principal_id,
+            x_jurisdiction=x_jurisdiction,
+            x_allowed_regions=x_allowed_regions,
+            x_inference_geo=x_inference_geo,
             default_tenant=settings.default_tenant_id,
         )
     except InvalidRoutingHeader as exc:
@@ -267,6 +273,9 @@ async def chat_completions(
     )
     if deny is not None:
         _STATS["routing_denies"] += 1
+        from aegis_routing_contract import infer_provider_geo
+
+        geo = headers.inference_geo or infer_provider_geo(provider)
         decision = RoutingDecisionV2(
             tenant_id=tenant_id,
             workflow_id=headers.workflow_id,
@@ -275,6 +284,11 @@ async def chat_completions(
                 thesis_role=thesis,
                 agent_role=headers.agent_role,
                 data_class=headers.data_class,
+                jurisdiction=headers.jurisdiction,
+                allowed_regions=(
+                    headers.allowed_regions.split(",") if headers.allowed_regions else []
+                ),
+                inference_geo=geo,
                 notes=[deny.message],
             ),
             tier=tier,
@@ -283,6 +297,7 @@ async def chat_completions(
             reason="policy_deny",
             policy_allowed=False,
             policy_deny_code=deny.code,
+            inference_geo=geo,
             selected_by="app",
         )
         record_decision(decision.model_dump(mode="json"))
@@ -296,6 +311,7 @@ async def chat_completions(
                 "decision_id": decision.decision_id,
                 "selection_sor": "app",
                 "plane_role": "enforce_and_record",
+                "inference_geo": geo.value if geo else None,
             },
         )
 
