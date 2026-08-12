@@ -41,7 +41,7 @@
 Apps **select** models. This gateway **enforces** policy and **records** `RoutingDecision`:
 
 - Headers: `X-Agent-Role`, `X-Thesis-Role`, `X-Data-Class`, `X-Selected-Provider`, `X-Generator-Provider`, `X-Model-Tier`, …
-- Denies: `confidential→cloud`, `verifier.provider == generator.provider`
+- Denies: `confidential→cloud`, `verifier.provider == generator.provider`, optional thin geo (`X-Allowed-Regions` → `geo_region_not_allowed`, ADR-033)
 - Audit: `GET /v1/ops/routing-decisions`
 - Wiring: [docs/DEPLOY_WIRING.md](docs/DEPLOY_WIRING.md)
 

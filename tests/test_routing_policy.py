@@ -92,3 +92,22 @@ def test_verifier_different_provider_ok() -> None:
     listed = client.get("/v1/ops/routing-decisions", params={"workflow_id": "wf-1"})
     assert listed.status_code == 200
     assert len(listed.json()["decisions"]) >= 1
+
+
+def test_geo_eu_denies_global_openai() -> None:
+    r = client.post(
+        "/v1/chat/completions",
+        headers={
+            "X-Tenant-Id": "acme-eu",
+            "X-Data-Class": "restricted",
+            "X-Allowed-Regions": "eu,private",
+            "X-Jurisdiction": "eu",
+            "X-Selected-Provider": "openai",
+        },
+        json={
+            "model": "openai/gpt-4o-mini",
+            "messages": [{"role": "user", "content": "eu only"}],
+        },
+    )
+    assert r.status_code == 403
+    assert r.json()["detail"]["code"] == "geo_region_not_allowed"

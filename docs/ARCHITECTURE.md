@@ -5,9 +5,9 @@ OpenAI-shaped LLM proxy for the federated control plane. **Apps select** models;
 ```text
 Client → POST /v1/chat/completions
        → optional API key
-       → parse RoutingHeaders (tenant, thesis/agent role, data class, …)
+       → parse RoutingHeaders (tenant, thesis/agent role, data class, optional geo)
        → tenant allowlist check (warn | enforce)
-       → enforce_routing_policy (confidential→private, verifier≠generator)
+       → enforce_routing_policy (confidential→private, verifier≠generator, optional X-Allowed-Regions)
        → FinOps budget pre-check (optional)
        → semantic-cache lookup (verifiers bypass)
        → stub | BYOK provider
