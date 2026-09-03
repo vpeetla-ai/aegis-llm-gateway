@@ -36,6 +36,8 @@
 | Quotas RPM/TPM | ⬜ | Later block |
 | Streaming | ⬜ | Rejected for now |
 
+**Load-tested (stub mode, local):** 1022.75 req/s aggregate @ 30 concurrent users / 60s, p95 6 ms, p99 35 ms, **0 errors** across 61,168 requests (Locust, against a local `uvicorn` instance — not the live Render deployment). Full methodology + raw numbers: [docs/receipts/load_test.md](docs/receipts/load_test.md).
+
 ## Role-aware enforce + record (ADR-029)
 
 Apps **select** models. This gateway **enforces** policy and **records** `RoutingDecision`:
