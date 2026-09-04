@@ -47,6 +47,20 @@ See `GET /v1/posture` for machine-readable honesty and [DEPLOY_WIRING.md](DEPLOY
 
 `GET /v1/observability/status` is the compose-plane sibling: stub vs BYOK, FinOps plane, cache plane — without pretending the live default is production.
 
+## Load evidence (real, measured)
+
+The request-handling path above (`enforce → cache → stub/BYOK → record`) has been
+load-tested, not just described. A [Locust](https://locust.io/) run against a
+**locally-run** `uvicorn` instance (stub mode, `CONTROL_PLANE_MODE=demo`, the
+same defaults Render ships) sustained **1022.75 req/s** aggregate across
+`/v1/chat/completions`, `/health`, and `/v1/observability/status` at 30
+concurrent users for 60s — **61,168 requests, 0 failures**, p50 2 ms / p95 6 ms
+/ p99 35 ms. Landed in commit `25913cb`. Full methodology, raw Locust CSVs, and
+the honest caveats (single uvicorn process, stub mode only — BYOK mode makes
+real outbound provider calls with different latency, not covered by this run)
+are in [docs/receipts/load_test.md](receipts/load_test.md); the reproducible
+profile is [`loadtest/locustfile.py`](../loadtest/locustfile.py).
+
 ## Non-goals
 
 - Model **selection** system of record (apps / Multi-LLM brains)
