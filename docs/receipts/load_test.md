@@ -23,11 +23,9 @@ mode Render actually ships by default (`GATEWAY_MODE=stub`,
 - **Server env:** `GATEWAY_MODE=stub CONTROL_PLANE_MODE=demo` (Render's own
   defaults — no external provider keys required or used).
 - **Tool:** [Locust](https://locust.io/) 2.46.4, installed via `pip install
-  locust` into the repo's `.venv` (`k6` and a pre-existing `locust` were both
-  checked first — `which k6` and `which locust` found neither on this
-  machine — so Locust was installed fresh; this is the honest tooling
-  substitution called for if nothing were installable, except installation
-  succeeded cleanly from PyPI).
+  locust` into the repo's `.venv`. `which k6` and `which locust` found
+  neither pre-installed on this machine, so Locust was installed fresh from
+  PyPI — that install succeeded cleanly, no fallback needed.
 - **Profile:** [`loadtest/locustfile.py`](../../loadtest/locustfile.py),
   committed alongside this receipt so the run is reproducible. Three
   endpoints, weighted to resemble a real caller mix:
@@ -79,21 +77,20 @@ independently.
 ## Interpretation (honest)
 
 - The stub-mode completion path (`stub_provider.py`) is deterministic,
-  in-process, and does no network I/O, so its p50 of 2 ms and p99 of 32 ms
-  under 30-way concurrency mostly reflect Python/FastAPI/uvicorn request
-  overhead rather than any "inference" cost — that is expected and is the
-  honest characterization: this is a measurement of the gateway's own
-  request-handling path, not of any LLM's latency.
-- The tail (p99 in the 32-46 ms range, max up to ~199 ms) is consistent with
+  in-process, and does no network I/O. Its p50 of 2 ms and p99 of 32 ms
+  under 30-way concurrency mostly reflect Python/FastAPI/uvicorn overhead,
+  not any "inference" cost. This measures the gateway's own request-handling
+  path, not any LLM's latency.
+- The tail (p99 in the 32-46 ms range, max up to ~199 ms) matches
   single-process uvicorn (no worker pool, no `--reload` in this run)
-  occasionally queuing requests under a 30-user ramp — not with errors or
+  occasionally queuing requests under a 30-user ramp — not errors or
   degradation. Zero failures at any point in the run.
-- This run used a single uvicorn process on one CPU core. It says the
-  request-handling path is not falling over at ~1,000 req/s aggregate on
-  this machine; it does not say anything about horizontal scaling,
-  multi-worker behavior, or BYOK-mode latency (BYOK mode makes real outbound
-  calls to provider APIs and would have entirely different, provider-bound
-  latency — out of scope for this stub-mode receipt).
+- This run used a single uvicorn process on one CPU core. What it shows: the
+  request-handling path doesn't fall over at ~1,000 req/s aggregate on this
+  machine. What it doesn't show: horizontal scaling, multi-worker behavior,
+  or BYOK-mode latency. BYOK makes real outbound calls to provider APIs with
+  entirely different, provider-bound latency — out of scope for this
+  stub-mode receipt.
 - No errors, no 5xxs, no dropped connections were observed at any
   concurrency level tested here. If a future run at higher concurrency (e.g.
   100+) surfaces real degradation, that should be added here honestly rather
